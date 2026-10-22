@@ -1,0 +1,3 @@
+SEED = 1015221188221193223452315223
+
+MODEL_NAME = "bert-base-multilingual-cased"
