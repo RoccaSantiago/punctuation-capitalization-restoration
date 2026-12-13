@@ -1,0 +1,68 @@
+% Particion del corpus, en TikZ. Unidades en mm; esta pensado para un ancho de 250 mm.
+% Barra de arriba a escala: train 85,24 %, val 4,96 %, calibracion 5,03 % (gris, no se usa), control 4,77 %.
+\begin{tikzpicture}[x=1mm, y=1mm, font=\normalfont,
+    lleno/.style={rounded corners=2mm, minimum width=52mm, minimum height=17mm, align=center, text=white},
+    vacio/.style={rounded corners=2mm, minimum width=52mm, minimum height=17mm, align=center, draw, line width=1.4pt, fill=white},
+    flecha/.style={-{Stealth[length=3.2mm, width=2.6mm]}, line width=1.4pt},
+    uso/.style={align=center, font=\fontsize{15}{19}\selectfont, text=texto}]
+
+  % ---- titulo
+  \node[anchor=north west, font=\bfseries\fontsize{24}{28}\selectfont] at (0, 0) {Partición del corpus};
+  \node[anchor=north west, text=suave, font=\fontsize{14}{17}\selectfont] at (0, -9)
+    {187,5 M de instancias (una oración por instancia) · split por grupo, estratificado por tipo de fuente};
+
+  % ---- barra del corpus, a escala
+  \fill[ctrain] (0, -19) rectangle (213.1, -28);
+  \fill[cval] (213.1, -19) rectangle (225.5, -28);
+  \fill[ccalib] (225.5, -19) rectangle (238.1, -28);
+  \fill[ccontrol] (238.1, -19) rectangle (250, -28);
+  \foreach \x in {213.1, 225.5, 238.1} { \draw[white, line width=1.5pt] (\x, -19) -- (\x, -28); }
+  \node[text=white, font=\bfseries\fontsize{17}{20}\selectfont] at (106.5, -23.5) {train · 85,2\,\%};
+
+  % ---- los splits que se usan
+  \node[lleno, fill=ctrain] (train) at (62.5, -52) {\fontsize{17}{20}\selectfont\bfseries Train\\[1mm]\fontsize{15}{18}\selectfont 159,8 M · 85,2\,\%};
+  \node[lleno, fill=cval] (val) at (156.25, -52) {\fontsize{17}{20}\selectfont\bfseries Val\\[1mm]\fontsize{15}{18}\selectfont 9,3 M · 5,0\,\%};
+  \node[lleno, fill=ccontrol] (control) at (218.75, -52) {\fontsize{17}{20}\selectfont\bfseries Control\\[1mm]\fontsize{15}{18}\selectfont 8,9 M · 4,8\,\%};
+  \draw[flecha, ctrain] (106.5, -28) -- (train.north);
+  \draw[flecha, cval] (219.3, -28) -- (val.north);
+  \draw[flecha, ccontrol] (244.0, -28) -- (control.north);
+
+  % ---- particiones de la fase formal
+  \node[vacio, draw=ctrain] (busq) at (31.25, -92) {\fontsize{16}{19}\selectfont\bfseries Train de búsqueda\\[1mm]\fontsize{15}{18}\selectfont 50.000 instancias};
+  \node[vacio, draw=ctrain] (completo) at (93.75, -92) {\fontsize{16}{19}\selectfont\bfseries Train completo\\[1mm]\fontsize{15}{18}\selectfont 159,8 M · 86 bloques};
+  \node[vacio, draw=cval] (fval) at (156.25, -92) {\fontsize{16}{19}\selectfont\bfseries Val\\[1mm]\fontsize{15}{18}\selectfont 24.999 instancias};
+  \node[vacio, draw=ccontrol] (fcontrol) at (218.75, -92) {\fontsize{16}{19}\selectfont\bfseries Control\\[1mm]\fontsize{15}{18}\selectfont 49.999 instancias};
+  \draw[flecha, ctrain] ([xshift=-8mm]train.south) -- (busq.north);
+  \draw[flecha, ctrain] ([xshift=8mm]train.south) -- (completo.north);
+  \draw[flecha, cval] (val.south) -- (fval.north);
+  \draw[flecha, ccontrol] (control.south) -- (fcontrol.north);
+  \node[fill=white, inner sep=1.5mm, text=suave, font=\fontsize{14}{17}\selectfont] at (187.5, -72) {muestra estratificada por tipo de fuente};
+
+  % ---- para que se usa cada una
+  \foreach \nodo/\x/\texto in {busq/31.25/{Búsqueda de\\hiperparámetros\\(30 corridas)},
+                              completo/93.75/{Entrenamiento de las\\RNN uni y bi},
+                              fval/156.25/{Early stopping y\\elección del mejor\\modelo},
+                              fcontrol/218.75/{Evaluación final,\\una sola vez}} {
+    \draw[flecha, gris] (\nodo.south) -- (\x, -110);
+    \node[uso, anchor=north] at (\x, -112) {\texto};
+  }
+
+  % ---- composicion por tipo de fuente (% de instancias del train de busqueda)
+  \begin{scope}[yshift=-7mm]
+  \node[anchor=west, text=suave, font=\fontsize{14}{17}\selectfont] at (0, -138) {Composición por tipo de fuente (\% de instancias)};
+  \fill[tipo1] (0, -143) rectangle (129.7, -151);
+  \fill[tipo2] (129.7, -143) rectangle (207.0, -151);
+  \fill[tipo3] (207.0, -143) rectangle (226.2, -151);
+  \fill[tipo4] (226.2, -143) rectangle (233.2, -151);
+  \fill[tipo5] (233.2, -143) rectangle (238.6, -151);
+  \fill[tipo6] (238.6, -143) rectangle (242.8, -151);
+  \fill[tipo7] (242.8, -143) rectangle (246.1, -151);
+  \fill[tipo8] (246.1, -143) rectangle (248.9, -151);
+  \fill[tipo9] (248.9, -143) rectangle (250, -151);
+  \foreach \x in {129.7, 207.0, 226.2, 233.2, 238.6, 242.8, 246.1, 248.9} { \draw[white, line width=1pt] (\x, -143) -- (\x, -151); }
+  \node[text=white, font=\fontsize{15}{18}\selectfont] at (64.85, -147) {subtítulos 52\,\%};
+  \node[text=white, font=\fontsize{15}{18}\selectfont] at (168.35, -147) {enciclopedia 31\,\%};
+  \node[anchor=east, text=suave, font=\fontsize{11.5}{14}\selectfont] at (250, -157)
+    {web 7,7\,\% \;·\; parlamento europeo 2,8\,\% \;·\; noticias 2,2\,\% \;·\; literatura 1,7\,\% \;·\; periodismo 1,3\,\% \;·\; parlamento 1,1\,\% \;·\; otros 0,4\,\%};
+  \end{scope}
+\end{tikzpicture}

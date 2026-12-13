@@ -1,0 +1,45 @@
+% Esquema entrada -> sistema -> salida, en TikZ. Unidades en mm; esta pensado para un ancho de 290 mm.
+% Los tokens son los de bert-base-multilingual-cased para "cómo estás juan"; las etiquetas, las correctas.
+\begin{tikzpicture}[x=1mm, y=1mm, font=\normalfont,
+    token/.style={draw=ctrain, line width=1.2pt, fill=fondotoken, rounded corners=1.5mm, minimum width=18mm, minimum height=13mm,
+                  font=\ttfamily\fontsize{16}{19}\selectfont},
+    flecha/.style={-{Stealth[length=4mm, width=3.2mm]}, line width=2.2pt, draw=flechagris},
+    titulo/.style={font=\bfseries\fontsize{19}{23}\selectfont},
+    cabeza/.style={font=\fontsize{13}{16}\selectfont, text=suave},
+    celda/.style={font=\ttfamily\fontsize{15}{18}\selectfont}]
+
+  % ---- entrada
+  \node[titulo] at (50, 30) {Entrada};
+  \node[font=\itshape\fontsize{17}{20}\selectfont] at (50, 16) {“cómo estás juan”};
+  \foreach \t [count=\i from 0] in {cómo, está, \#\#s, ju, \#\#an} {
+    \node[token] at (9 + \i * 20.5, 0) {\t};
+  }
+  \node[cabeza] at (50, -13) {tokens};
+
+  % ---- sistema
+  \draw[flecha] (107, 0) -- (126, 0);
+  \node[fill=ctrain, rounded corners=3mm, minimum width=46mm, minimum height=34mm, text=white,
+        font=\bfseries\fontsize{24}{28}\selectfont] at (153, 0) {Sistema};
+  \draw[flecha] (180, 0) -- (199, 0);
+
+  % ---- salida: una prediccion por token
+  \node[titulo] at (246, 30) {Salida};
+  \foreach \x/\nombre in {214/token, 238/inicial, 259/final, 279/cap.} { \node[cabeza] at (\x, 20.5) {\nombre}; }
+  \draw[linea, line width=1.2pt] (203, 16.5) -- (290, 16.5);
+  \foreach \y in {12, -4, -20} { \fill[filagris] (203, \y - 4) rectangle (290, \y + 4); }
+  \foreach \y/\tok/\ini/\fin/\cap [count=\i] in {12/cómo/¿/–/1, 4/está/–/–/0, -4/\#\#s/–/{,}/0, -12/ju/–/–/1, -20/\#\#an/–/?/1} {
+    \node[celda] at (214, \y) {\tok};
+  }
+  % inicial
+  \node[celda, text=naranja, font=\bfseries\fontsize{17}{20}\selectfont] at (238, 12) {¿};
+  \foreach \y in {4, -4, -12, -20} { \node[text=guion, font=\fontsize{15}{18}\selectfont] at (238, \y) {–}; }
+  % final
+  \foreach \y in {12, 4, -12} { \node[text=guion, font=\fontsize{15}{18}\selectfont] at (259, \y) {–}; }
+  \node[text=naranja, font=\bfseries\fontsize{17}{20}\selectfont] at (259, -4) {,};
+  \node[text=naranja, font=\bfseries\fontsize{17}{20}\selectfont] at (259, -20) {?};
+  % capitalizacion
+  \foreach \y in {12, -12, -20} { \node[text=verde, font=\bfseries\fontsize{16}{19}\selectfont] at (279, \y) {1}; }
+  \foreach \y in {4, -4} { \node[text=guion, font=\fontsize{16}{19}\selectfont] at (279, \y) {0}; }
+
+  \node[font=\bfseries\fontsize{19}{23}\selectfont] at (246, -34) {¿Cómo estás, Juan?};
+\end{tikzpicture}

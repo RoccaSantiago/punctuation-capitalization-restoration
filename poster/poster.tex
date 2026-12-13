@@ -1,0 +1,223 @@
+% Poster del TP 2 (A0 vertical).
+% Se compila con pdflatex:
+%   pdflatex poster.tex
+\documentclass{article}
+\usepackage[paperwidth=841mm, paperheight=1189mm, left=28mm, right=28mm, top=24mm, bottom=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage[default]{lato}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\renewcommand{\ttdefault}{lmtt}   % Latin Modern Mono para los tokens del esquema
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% ---- colores
+\definecolor{acento}{HTML}{2A78D6}   % lineas y titulos
+\definecolor{texto}{HTML}{1A2230}
+\definecolor{suave}{HTML}{5B6676}
+\definecolor{linea}{HTML}{D5DCE6}
+\definecolor{fondo}{HTML}{F2F6FC}
+\definecolor{rnn}{HTML}{CC5511}      % etiquetas de las secciones de las RNN (como en el PowerPoint)
+\definecolor{rf}{HTML}{E37933}       % etiquetas del modelo clasico
+\definecolor{signo}{HTML}{388018}    % los signos de puntuacion
+% colores de los diagramas en TikZ (los mismos de los graficos)
+\definecolor{ctrain}{HTML}{2A78D6}
+\definecolor{cval}{HTML}{1FAE7A}
+\definecolor{ccontrol}{HTML}{8E5BD0}
+\definecolor{ccalib}{HTML}{CFD5DE}
+\definecolor{gris}{HTML}{999999}
+\definecolor{flechagris}{HTML}{444444}
+\definecolor{guion}{HTML}{BBBBBB}
+\definecolor{naranja}{HTML}{EB6834}
+\definecolor{verde}{HTML}{1FAE7A}
+\definecolor{fondotoken}{HTML}{EEF3FB}
+\definecolor{filagris}{HTML}{F5F7FA}
+\definecolor{tipo1}{HTML}{4A5568}\definecolor{tipo2}{HTML}{718096}\definecolor{tipo3}{HTML}{94A0B2}
+\definecolor{tipo4}{HTML}{AEB8C6}\definecolor{tipo5}{HTML}{C3CBD6}\definecolor{tipo6}{HTML}{D3D9E1}
+\definecolor{tipo7}{HTML}{E0E5EB}\definecolor{tipo8}{HTML}{EAEEF2}\definecolor{tipo9}{HTML}{F2F4F7}
+
+% ---- letra
+\newcommand{\cuerpo}{\fontsize{25}{33}\selectfont\setlength{\parskip}{11pt}}
+\newcommand{\chica}{\fontsize{23}{30}\selectfont}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{12pt}
+\color{texto}
+
+% ---- titulo de bloque, con una linea finita abajo
+\newcommand{\titulo}[1]{%
+  {\setlength{\parskip}{0pt}\fontsize{46}{54}\selectfont\bfseries #1\par}%
+  \vspace{5mm}{\color{linea}\hrule height 2.5pt}\vspace{7mm}%
+}
+\newcommand{\bloque}[1]{\par\vspace{12mm}\titulo{#1}}
+\newcommand{\rnn}[1]{{\bfseries\color{rnn}#1}}
+\newcommand{\rf}[1]{{\bfseries\color{rf}#1}}
+\newcommand{\sig}[1]{{\color{signo}#1}}
+\newcommand{\separador}{\par\vspace{9mm}{\color{acento}\hrule height 5pt}\vspace{9mm}}
+
+\setlist[itemize]{leftmargin=1.1em, label={\color{acento}\textbullet}, itemsep=12pt, topsep=4pt, parsep=0pt}
+
+\begin{document}
+\cuerpo
+
+% ===================================================================== encabezado
+\begin{minipage}[c]{0.22\textwidth}
+  \includegraphics[width=\linewidth]{fig/logo_dc.png}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.76\textwidth}
+  \raggedleft
+  {\fontsize{74}{86}\selectfont\bfseries Predicción de puntuación y capitalización\\en texto normalizado\par}
+  \vspace{12mm}
+  {\fontsize{36}{44}\selectfont\color{suave}TP 2 · Aprendizaje Automático II · Dalmiro Ludueña, Juan Manuel Jauregui,\\
+  Magali Khichfe, Natalí Biasoni y Santiago Rocca\par}
+\end{minipage}
+
+\separador
+
+% ===================================================================== fila de arriba
+\begin{minipage}[t]{0.37\textwidth}
+\cuerpo\raggedright
+\titulo{1. Introducción: Planteo del problema}
+A partir de texto plano, en minúsculas y sin puntuación, buscamos reconstruir su estructura original
+prediciendo signos de puntuación y capitalización para cada token.
+
+\vspace{4mm}
+\rnn{Entrada y salida esperada:}
+
+\vspace{6mm}
+\resizebox{\linewidth}{!}{\input{fig/esquema.tex}}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.25\textwidth}
+\cuerpo\raggedright
+\titulo{2. Preprocesamiento y Dataset}
+\begin{itemize}
+  \item Los signos fuera de la tarea se mapean a sus equivalentes (\sig{:} → \sig{,}; \sig{!}, \sig{;}, \sig{…} → \sig{.}),
+        y descartamos preguntas ambiguas sin \sig{¿}.
+  \item Tras \sig{;} y \sig{…} suele seguir una minúscula, ese mapeo generaba contradicciones gramaticales que se
+        reclasificaron como coma.
+  \item Segmentamos cada instancia como una oración.
+\end{itemize}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.32\textwidth}
+\vspace{0pt}
+\resizebox{\linewidth}{!}{\input{fig/particion.tex}}
+\end{minipage}
+
+% ===================================================================== analisis exploratorio
+\separador
+{\fontsize{30}{40}\selectfont\textbf{Analisis exploratorio}: Antes de fijar el diseño, armamos un dataset y probamos
+modelos chicos con pocas instancias, para comparar muchas configuraciones, con eso unificamos el corpus y fijamos
+la búsqueda formal que presentamos a continuación.\par}
+\separador
+
+% ===================================================================== dos columnas
+\begin{minipage}[t]{0.485\textwidth}
+\cuerpo\raggedright
+\titulo{3. Modelos clásicos: Random Forest}
+Se evaluaron modelos Random Forest utilizando dos representaciones alternativas para cada palabra:
+\begin{itemize}
+  \item \rf{Embeddings:} promedio de los embeddings BERT de sus sub-tokens (768 dimensiones).
+  \item \rf{Atributos lingüísticos:} características como longitud, vocales, sufijos, tildes, conectores,
+        interrogativas y posición.
+\end{itemize}
+Para incorporar contexto local, cada palabra se representa junto con información de la palabra anterior y la siguiente.
+
+Las tres tareas de predicción se abordaron mediante dos estrategias: Random Forest multi-output y Classifier Chain.
+Entrenamiento: 8.000 instancias y optimización de hiperparámetros mediante búsqueda bayesiana de 10 iteraciones.
+
+\bloque{5. RNN bidireccional}
+\rnn{Modelado:} una LSTM lee de izquierda a derecha y otra de derecha a izquierda; cada token ve la oración entera,
+sin desfasaje. Dos estados iniciales: antes del primer token y después del último.
+
+\rnn{Búsqueda:} ganó la GRU 256 (0,779), pero con el corpus completo se estancó en 0,859 mientras la uni ya iba por
+0,875: se cambió a LSTM 512.
+
+\rnn{Corpus completo:} 4,35 pasadas (9.203 M tokens) → F1 val 0,881.
+
+\rnn{Parametros:} 5,3 M, el doble que la unidireccional.
+
+\rnn{Pesos compartidos:} las tres tareas comparten la capa recurrente y se separan en las cabezas.
+
+\vspace{12mm}
+\includegraphics[width=\linewidth]{fig/figura_busqueda.pdf}
+
+\vspace{2mm}
+{\chica\textbf{Figura 1:} F1 promedio en val de la búsqueda de hiperparametros según celda y tamaño.\par}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\cuerpo\raggedright
+\titulo{4. RNN unidireccional}
+\rnn{Desfasaje de 4 tokens:} se agregan 4 posiciones vacías al final y se descartan las 4 primeras salidas; la
+etiqueta del token t sale en t + 4, así la red ve 4 tokens de futuro.
+
+\rnn{Loss:} BCE (¿, primer token) + CE (puntuación final, último token) + CE (capitalización). Optimizado con
+Adam, learning rate de 1e-3 y batch 256.
+
+\rnn{Búsqueda:} RNN, GRU y LSTM de 64 a 1024 unidades, 50.000 instancias, hasta 150 épocas con early stopping
+(paciencia 20). Ganó la LSTM 512 (F1 val 0,765).
+
+\rnn{Corpus completo:} 6,6 pasadas (14.005 M tokens) → F1 val 0,879.
+
+\rnn{Parametros:} 5,3 M, el doble que la unidireccional.
+
+\bloque{6. Resultados F1-Macro por palabra}
+{\renewcommand{\arraystretch}{1.4}\setlength{\tabcolsep}{16pt}%
+\begin{tabularx}{\linewidth}{@{}X r r r r r@{}}
+\toprule
+\bfseries Modelo & \bfseries ¿ & \bfseries , . ? & \bfseries Cap. & \bfseries Prom. & \bfseries Parám. \\
+\midrule
+Bi · LSTM 512 & 0,888 & 0,866 & 0,895 & {\bfseries\color{acento}0,883} & 5,3 M \\
+Uni · LSTM 512, desfasaje 4 & 0,879 & 0,871 & 0,893 & 0,881 & 2,6 M \\
+RF · Embeddings + Classifier Chain & 0,719 & 0,614 & 0,690 & 0,674 & — \\
+RF · Atributos + Multi-output & 0,732 & 0,574 & 0,601 & 0,635 & — \\
+\bottomrule
+\end{tabularx}}
+
+\vspace{12mm}
+\centering
+\includegraphics[width=0.78\linewidth]{fig/matrices_confusion.pdf}
+\end{minipage}
+
+% ===================================================================== conclusiones y limitaciones
+\vfill
+\separador
+\begin{minipage}[t]{0.54\textwidth}
+\cuerpo\raggedright
+\titulo{Conclusiones}
+\begin{itemize}
+  \item \textbf{El contexto secuencial:} las RNN superan al modelo clásico en \textasciitilde0,21 F1, mostrando que la
+        puntuación y la capitalización dependen de relaciones entre palabras que Random Forest no captura naturalmente.
+  \item \textbf{Importancia al momento de predecir:} Uni, con solo 4 tokens futuros, alcanza un rendimiento similar a
+        Bi (0,881 vs. 0,883), indicando que gran parte de las decisiones depende del contexto cercano.
+  \item \textbf{Las preguntas son una excepción:} Bi mejora la detección de ¿, lo que evidencia el valor del contexto
+        futuro para reconocer el inicio de una interrogación.
+  \item \textbf{El conocimiento lingüístico explícito aporta información:} los atributos manuales (tildes e
+        interrogativos) mejoran la detección de ¿, aunque no compensan la falta de modelado secuencial.
+  \item \textbf{La coma sigue siendo el mayor desafío:} incluso las RNN pierden alrededor de un tercio de las comas ,
+        posiblemente por su mayor ambigüedad contextual.
+\end{itemize}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.42\textwidth}
+\cuerpo\raggedright
+\titulo{Limitaciones y próximos pasos}
+\begin{itemize}
+  \item Embeddings de un BERT ajustado al rioplatense.
+  \item El clásico vio 8.000 instancias y las RNN todo el corpus: la diferencia se ve tanto en la arquitectura como
+        en los datos.
+  \item Falta comparar compartir pesos contra una red por tarea.
+  \item Un learning rate con decaimiento evitaría las divergencias.
+\end{itemize}
+\end{minipage}
+
+\end{document}
