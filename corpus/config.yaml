@@ -1,0 +1,217 @@
+# Config del corpus. Las rutas de las fuentes usan las raices de abajo.
+# Esta armado para la PC de GPU (los datos estan en S:). Hay que correrlo desde la raiz del repo.
+raices:
+  datasets: "S:/Datasets"
+  noticias: "S:/Datasets/noticias"
+  extra: "S:/Datasets/extra"
+  repo: "."
+
+semilla: 1015221188221193223452315223
+salida: "S:/Corpus_chico"
+
+# proporciones de cada split (train es lo que sobra). El split es por grupo y por tipo.
+# val: early stopping e hiperparametros / calibracion: calibrador y umbrales / control: evaluacion final
+split:
+  val: 0.05
+  calibracion: 0.05
+  control: 0.05
+  # los tipos con menos grupos que esto se reparten a mano (ej: las peliculas)
+  grupos_minimos_hash: 200
+
+# si un documento tiene ¿/? menor a esto se marca pregunta_balanceada = false
+umbral_balance_pregunta: 0.9
+
+# max_palabras es cuanto se toma de cada fuente (null = todo, 0 = no se usa)
+# tipo es el estrato para el split
+fuentes:
+  - nombre: libros_prosa
+    lector: libros
+    ruta: "{datasets}/libros_dominio_publico/prosa"
+    tipo: literatura
+    rioplatense: true
+    licencia: "Dominio público en Argentina (autores fallecidos antes de 1956)"
+    origen: "es.wikisource.org / gutenberg.org"
+    max_palabras: null
+
+  - nombre: libros_teatro
+    lector: libros
+    ruta: "{datasets}/libros_dominio_publico/teatro"
+    linea_es_parrafo: true
+    tipo: teatro
+    rioplatense: true
+    licencia: "Dominio público en Argentina"
+    origen: "es.wikisource.org"
+    max_palabras: null
+
+  - nombre: diputados
+    lector: taquigrafica
+    ruta: "{datasets}/textos_oficiales/diputados/limpio"
+    tipo: parlamento
+    rioplatense: true
+    licencia: "Acto oficial de la HCDN (uso libre con cita de fuente)"
+    origen: "hcdn.gob.ar - Diario de Sesiones 2015-2026"
+    max_palabras: 6000000
+
+  - nombre: senado
+    lector: taquigrafica
+    ruta: "{datasets}/textos_oficiales/senado/limpio"
+    tipo: parlamento
+    rioplatense: true
+    licencia: "Acto oficial del HSN (uso libre con cita de fuente)"
+    origen: "senado.gob.ar - Versiones taquigráficas 2015-2026"
+    max_palabras: 3000000
+
+  - nombre: casa_rosada
+    lector: discursos
+    ruta: "{datasets}/textos_oficiales/casa_rosada/discursos.jsonl"
+    tipo: discurso
+    rioplatense: true
+    licencia: "Acto oficial (uso libre con cita de fuente)"
+    origen: "casarosada.gob.ar/informacion/discursos 2015-2026"
+    max_palabras: null
+
+  - nombre: argentina_gob
+    lector: noticias_gob
+    ruta: "{noticias}/argentina_gob/argentina.jsonl"
+    tipo: noticia_gob
+    rioplatense: true
+    licencia: "CC BY 4.0"
+    origen: "argentina.gob.ar/noticias 2022-2026"
+    max_palabras: null
+
+  - nombre: caba_gob
+    lector: noticias_gob
+    ruta: "{noticias}/caba_gob/caba.jsonl"
+    tipo: noticia_gob
+    rioplatense: true
+    licencia: "CC BY 2.5 AR"
+    origen: "buenosaires.gob.ar/noticias 2022-2026"
+    max_palabras: null
+
+  - nombre: mc4_medios
+    lector: mc4
+    ruta: "{noticias}/mc4_rioplatense"
+    patron: "medios_*.jsonl.gz"
+    filtro_basura: true   # saca clasificados, opiniones, precios, menus, etc
+    tipo: noticia_medio
+    rioplatense: true
+    licencia: "mC4 (ODC-BY); el texto original pertenece a cada medio: solo entrenamiento, no redistribuir"
+    origen: "allenai/c4 multilingual es, filtrado por dominios de medios AR/UY"
+    max_palabras: 7000000
+
+  - nombre: mc4_web_ar_uy
+    lector: mc4
+    ruta: "{noticias}/mc4_rioplatense"
+    patron: "otros_ar_uy_*.jsonl.gz"
+    filtro_basura: true   # saca clasificados, opiniones, precios, menus, etc
+    tipo: web
+    rioplatense: true
+    licencia: "mC4 (ODC-BY); solo entrenamiento, no redistribuir"
+    origen: "allenai/c4 multilingual es, filtrado por dominios .ar/.uy"
+    max_palabras: 2000000
+
+  - nombre: wikipedia
+    lector: lineas
+    ruta: "{datasets}/large_spanish_corpus/all_wikis.txt"
+    filtro: estricto
+    tipo: enciclopedia
+    licencia: "CC BY-SA (Wikipedia y otros wikis)"
+    origen: "josecannete/large_spanish_corpus (all_wikis)"
+    max_palabras: 3000000
+
+  - nombre: opensubtitles
+    lector: lineas
+    ruta: "{datasets}/large_spanish_corpus/OpenSubtitles2018.txt"
+    filtro: subtitulos
+    tipo: subtitulos
+    licencia: "OPUS OpenSubtitles2018 (uso de investigación)"
+    origen: "josecannete/large_spanish_corpus (OpenSubtitles2018)"
+    max_palabras: 5000000
+
+  - nombre: subtitulos_argentinos
+    lector: srt
+    ruta: "{repo}/juan/subtitulos"
+    tipo: subtitulos
+    rioplatense: true
+    licencia: "Subtítulos de terceros (uso académico)"
+    origen: "juan/subtitulos del repo: películas argentinas"
+    max_palabras: null
+
+  - nombre: ted
+    lector: lineas
+    ruta: "{datasets}/large_spanish_corpus/TED.txt"
+    filtro: ted
+    tipo: charla
+    licencia: "TED Talks (CC BY-NC-ND)"
+    origen: "josecannete/large_spanish_corpus (TED)"
+    max_palabras: 1000000
+
+  - nombre: globalvoices
+    lector: lineas
+    ruta: "{datasets}/large_spanish_corpus/GlobalVoices.txt"
+    filtro: prosa
+    tipo: periodismo
+    licencia: "CC BY 3.0 (Global Voices)"
+    origen: "josecannete/large_spanish_corpus (GlobalVoices)"
+    max_palabras: 1000000
+
+  - nombre: newscommentary
+    lector: lineas
+    ruta: "{datasets}/large_spanish_corpus/NewsCommentary11.txt"
+    filtro: prosa
+    tipo: periodismo
+    licencia: "OPUS News Commentary (uso de investigación)"
+    origen: "josecannete/large_spanish_corpus (NewsCommentary11)"
+    max_palabras: 500000
+
+  - nombre: europarl
+    lector: lineas
+    ruta: "{datasets}/large_spanish_corpus/baja_prioridad/Europarl.txt"
+    filtro: prosa
+    tipo: parlamento_europeo
+    licencia: "Europarl (uso libre con cita)"
+    origen: "josecannete/large_spanish_corpus (Europarl)"
+    max_palabras: 300000
+
+  # ---- fuentes que agregamos despues. Van al final para que si un parrafo ya estaba en
+  # alguna de las de arriba, la deduplicacion se quede con el de arriba.
+
+  - nombre: gutenberg_nuevos
+    lector: gutenberg_txt
+    ruta: "{extra}/gutenberg_nuevos"
+    catalogo: "{extra}/pg_catalog.csv"
+    tipo: literatura
+    rioplatense: true
+    licencia: "Dominio público en Argentina (se chequea con el catálogo de Gutenberg)"
+    origen: "gutenberg.org: 12 libros que pasó el grupo y no teníamos"
+    max_palabras: null
+
+  - nombre: gutenberg_hf
+    lector: gutenberg_parquet
+    ruta: "{extra}/hf_gutenberg_es.parquet"
+    catalogo: "{extra}/pg_catalog.csv"
+    muerte_desde: 1850     # solo autores modernos (el dataset tiene mucho Siglo de Oro)
+    # libros que ya estan en otras fuentes (mismo ID de Gutenberg, o la misma obra por Wikisource)
+    excluir_ids: [13507, 19543, 31724, 33267, 50365, 53798, 56451, 60634, 62785, 62952, 63600,
+                  63767, 65689, 75613, 23035, 26771, 29014, 49376, 54522, 56301, 61917, 62564,
+                  64188, 64668, 64974, 67348, 22899, 41575, 79262, 60748, 14765, 15066]
+    tipo: literatura
+    licencia: "Dominio público en Argentina (se chequea con el catálogo de Gutenberg)"
+    origen: "huggingface manu/project_gutenberg (split es), el del notebook dataset_tp_2"
+    max_palabras: 2000000
+
+  - nombre: tatoeba
+    lector: oraciones_sueltas
+    ruta: "{extra}/tatoeba_spa.txt"
+    tipo: frases
+    licencia: "CC BY 2.0 FR (Tatoeba)"
+    origen: "tatoeba.org, oraciones en español"
+    max_palabras: null
+
+  - nombre: wikipedia_ar_uy
+    lector: wiki_jsonl
+    ruta: "{extra}/wikipedia_ar_uy.jsonl"
+    tipo: enciclopedia
+    licencia: "CC BY-SA (Wikipedia)"
+    origen: "artículos de Wikipedia sobre Argentina y Uruguay que pasó el grupo"
+    max_palabras: null

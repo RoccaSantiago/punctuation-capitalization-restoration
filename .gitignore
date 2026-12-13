@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+.DS_Store
+# datos generados por corpus/ (pesados, no van al repo)
+data/
+data_raw/
+
+
+TP-2-2025-2C-vNov6.pdf
+# pesos de BERT y de los modelos entrenados (pesados)
+*.pt
+corridas_prueba/
+resultados*/
+*.zip
+# subtitulos de peliculas (tienen derechos de autor, no se suben)
+juan/
+# archivos auxiliares de LaTeX
+*.aux
+*.log

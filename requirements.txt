@@ -1,0 +1,11 @@
+transformers
+torch
+numpy
+pandas
+pyyaml
+pyarrow
+matplotlib
+scikit-learn
+scipy
+joblib
+spacy
